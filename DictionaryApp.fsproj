@@ -10,3 +10,15 @@
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Domain.fs"/>
+    <Compile Include="Validation.fs"/>
+    <Compile Include="Operations.fs"/>
+    <Compile Include="Search.fs"/>
+    <Compile Include="Persistence.fs"/>
+    <Compile Include="UI.fs"/>
+    <Compile Include="Program.fs"/>
+  </ItemGroup>
+
+</Project>

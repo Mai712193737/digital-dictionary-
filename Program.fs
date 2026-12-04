@@ -1,4 +1,5 @@
-namespace DictionaryApp
+module DictionaryApp.Program
+
 
 open System.Windows.Forms
 
