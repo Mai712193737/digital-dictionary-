@@ -1,4 +1,6 @@
+namespace DictionaryApp
 
+open System
 type WordEntry =
     { Word : string          
       Meaning : string      

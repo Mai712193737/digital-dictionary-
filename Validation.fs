@@ -1,3 +1,7 @@
+namespace DictionaryApp
+
+open System
+
 type ValidationError =
     | WordRequired
     | WordTooShort of int
@@ -27,9 +31,8 @@ module Validation =
         String.IsNullOrWhiteSpace value
 
     let private isAllowedChar (c : char) : bool =
-        Char.IsLetter c  Char.IsDigit c
-         c = ' '  c = '-'  c = '\'' || c = '’'
-
+        Char.IsLetter c || Char.IsDigit c ||
+        c = ' ' || c = '-' || c = '\'' || c = '’'
 
     let private invalidCharsIn (value : string) : string =
         value
@@ -66,7 +69,6 @@ module Validation =
         else
             Ok cleaned
 
-   
     let validateNewEntry
         (dict : Dictionary)
         (word : string)
@@ -109,7 +111,7 @@ module Validation =
         | WordAlreadyExists word -> sprintf "الكلمة \"%s\" موجودة بالفعل، استخدم التعديل بدل الإضافة." word
         | WordNotFound word -> sprintf "مفيش كلمة اسمها \"%s\" في القاموس." word
 
-        let describeErrors (errors : ValidationError list) : string =
+    let describeErrors (errors : ValidationError list) : string =
         errors
         |> List.map describeError
         |> String.concat Environment.NewLine
