@@ -47,7 +47,21 @@ module Operations =
         Domain.count dict
 
 
+
     let getPartOfSpeechStats (dict : Dictionary) : Map<string, int> =
-        dict
-        |> Map.toSeq
-      ؤ
+      dict
+    |> Map.toSeq
+    |> Seq.map (fun (_, entry : WordEntry) ->
+        let partOfSpeech =
+            if isNull entry.PartOfSpeech then
+                ""
+            else
+                entry.PartOfSpeech.Trim().ToLowerInvariant()
+
+        if partOfSpeech = "" then
+            ""
+        else
+            partOfSpeech.Substring(0, 1).ToUpperInvariant()
+            + partOfSpeech.Substring(1))
+    |> Seq.countBy id
+    |> Map.ofSeq
