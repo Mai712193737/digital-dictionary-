@@ -50,4 +50,6 @@ module Operations =
     let getPartOfSpeechStats (dict : Dictionary) : Map<string, int> =
         dict
         |> Map.toSeq
-      ؤ
+        |> Seq.map (fun (_, entry : WordEntry) -> entry.PartOfSpeech)
+        |> Seq.countBy id
+        |> Map.ofSeq
