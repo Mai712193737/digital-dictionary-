@@ -37,12 +37,36 @@ module Persistence =
         | :? IOException as ex -> Error (sprintf "Could not write file: %s" ex.Message)
         | ex -> Error (sprintf "Unexpected error while saving: %s" ex.Message)
 
+
+    
     let private toDictionary (entries : WordEntry[]) : Dictionary =
-        entries
-        |> Array.filter (fun e -> not (Validation.isBlank e.Word))
+      entries
         |> Array.fold
-            (fun (acc : Dictionary) e -> Map.add (Domain.normalizeKey e.Word) e acc)
-            Domain.empty
+          (fun (acc : Dictionary) entry ->
+            if isNull (box entry) then
+                acc
+            else
+                match
+                    Validation.validateWord entry.Word,
+                    Validation.validateMeaning entry.Meaning
+                with
+                | Ok validWord, Ok validMeaning ->
+                    let key = Domain.normalizeKey validWord
+
+                    if Map.containsKey key acc then
+                        acc
+                    else
+                        let validEntry =
+                            { entry with
+                                Word = validWord
+                                Meaning = validMeaning }
+
+                        Map.add key validEntry acc
+
+                | _ -> acc)
+        Domain.empty
+
+
 
     let loadFromFile (path : string) : LoadResult =
         match File.Exists path with
