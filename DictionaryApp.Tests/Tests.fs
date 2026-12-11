@@ -81,3 +81,95 @@ let ``updateWord rejects blank word or blank meaning`` () =
     match Operations.updateWord d1 "" "Updated meaning" with
     | Error errs -> Assert.Contains(WordRequired, errs)
     | Ok _ -> Assert.True(false)
+
+
+// (Delete, Stats & Unit Tests)
+
+
+[<Fact>]
+let ``deleteWord removes existing word and preserves original dictionary`` () =
+    let original =
+        match Operations.addWord Domain.empty "Algorithm" "A procedure for solving a problem" "Noun" with
+        | Ok d -> d
+        | Error _ -> failwith "Setup failed"
+
+    match Operations.deleteWord original "  aLgOrItHm  " with
+    | Ok updated ->
+        Assert.Equal(1, Domain.count original)
+        Assert.True(Domain.contains "Algorithm" original)
+
+        Assert.Equal(0, Domain.count updated)
+        Assert.False(Domain.contains "Algorithm" updated)
+
+    | Error _ -> Assert.True(false)
+
+
+[<Fact>]
+let ``deleteWord returns WordNotFound when word does not exist`` () =
+    match Operations.deleteWord Domain.empty "Unknown" with
+    | Error [ WordNotFound w ] ->
+        Assert.Equal("Unknown", w)
+
+    | _ -> Assert.True(false)
+
+
+[<Fact>]
+let ``deleteWord rejects blank word`` () =
+    match Operations.deleteWord Domain.empty "   " with
+    | Error errs ->
+        Assert.Contains(WordRequired, errs)
+
+    | Ok _ -> Assert.True(false)
+
+
+[<Fact>]
+let ``getWordCount returns zero for empty dictionary`` () =
+    let dict = Domain.empty
+
+    Assert.Equal(0, Operations.getWordCount dict)
+
+
+[<Fact>]
+let ``getWordCount returns correct number of words`` () =
+    let dict =
+        match Operations.addWord Domain.empty "Apple" "A fruit" "Noun" with
+        | Ok d1 ->
+            match Operations.addWord d1 "Run" "To move quickly" "Verb" with
+            | Ok d2 ->
+                match Operations.addWord d2 "Beautiful" "Pleasant to see" "Adjective" with
+                | Ok d3 -> d3
+                | Error _ -> failwith "Setup failed"
+            | Error _ -> failwith "Setup failed"
+        | Error _ -> failwith "Setup failed"
+
+    Assert.Equal(3, Operations.getWordCount dict)
+
+
+[<Fact>]
+let ``getPartOfSpeechStats returns correct counts`` () =
+    let dict =
+        match Operations.addWord Domain.empty "Apple" "A fruit" "Noun" with
+        | Ok d1 ->
+            match Operations.addWord d1 "Book" "Something to read" "Noun" with
+            | Ok d2 ->
+                match Operations.addWord d2 "Run" "To move quickly" "Verb" with
+                | Ok d3 ->
+                    match Operations.addWord d3 "Beautiful" "Pleasant to see" "Adjective" with
+                    | Ok d4 -> d4
+                    | Error _ -> failwith "Setup failed"
+                | Error _ -> failwith "Setup failed"
+            | Error _ -> failwith "Setup failed"
+        | Error _ -> failwith "Setup failed"
+
+    let stats = Operations.getPartOfSpeechStats dict
+
+    Assert.Equal(2, Map.find "Noun" stats)
+    Assert.Equal(1, Map.find "Verb" stats)
+    Assert.Equal(1, Map.find "Adjective" stats)
+
+
+[<Fact>]
+let ``getPartOfSpeechStats returns empty map for empty dictionary`` () =
+    let stats = Operations.getPartOfSpeechStats Domain.empty
+
+    Assert.Empty(stats)

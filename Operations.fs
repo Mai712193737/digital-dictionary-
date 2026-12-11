@@ -23,3 +23,31 @@ module Operations =
             let e1 = match wRes with Error e -> e | Ok _ -> []
             let e2 = match mRes with Error e -> e | Ok _ -> []
             Error (e1 @ e2)
+
+
+    
+
+    let deleteWord (dict : Dictionary) (word : string) : Result<Dictionary, ValidationError list> =
+
+        match Validation.validateWord word with
+        | Ok w ->
+            match Domain.tryFind w dict with
+            | Some entry ->
+                let key = Domain.normalizeKey entry.Word
+                Ok (Map.remove key dict)
+
+            | None ->
+                Error [ WordNotFound w ]
+
+        | Error errs ->
+            Error errs
+
+
+    let getWordCount (dict : Dictionary) : int =
+        Domain.count dict
+
+
+    let getPartOfSpeechStats (dict : Dictionary) : Map<string, int> =
+        dict
+        |> Map.toSeq
+      ؤ
