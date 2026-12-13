@@ -4,7 +4,7 @@ open System
 
 module Search =
 
-    let  (dict: Dictionary) (word: string) : WordEntry option =
+    let searchExact  (dict: Dictionary) (word: string) : WordEntry option =
         let key = Domain.normalizeKey word
         Map.tryFind key dict
 
