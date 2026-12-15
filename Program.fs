@@ -1,20 +1,22 @@
 module DictionaryApp.Program
 
-
 open System.Windows.Forms
+open DictionaryApp
+open UI.MainForm
+open UI.MainFormLogic
 
 [<EntryPoint>]
-    let main _ =
-        Application.EnableVisualStyles()
-        Application.SetCompatibleTextRenderingDefault(false)
+let main _ =
+    Application.EnableVisualStyles()
+    Application.SetCompatibleTextRenderingDefault(false)
 
-        use window = new Form(Text = "Digital Dictionary - PL-3", Width = 900, Height = 600)
-        use label =
-            new Label(
-                Text = "قاموس رقمي - F# / Windows Forms",
-                Dock = DockStyle.Fill,
-                TextAlign = System.Drawing.ContentAlignment.MiddleCenter
-            )
-        window.Controls.Add label
-        Application.Run window
-        0
+    let ui = createUi ()
+    let dataPath = Persistence.defaultFilePath
+    let dictionary, loadMessage = Persistence.loadOrEmpty dataPath
+
+    MessageBox.Show(loadMessage, "Digital Dictionary", MessageBoxButtons.OK, MessageBoxIcon.Information)
+    |> ignore
+
+    run ui dictionary dataPath
+    Application.Run ui.Form
+    0

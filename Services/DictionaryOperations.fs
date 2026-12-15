@@ -27,6 +27,31 @@ module Operations =
 
     
 
+    // Updates both the meaning and part of speech without changing the original entry date.
+    let updateWordDetails
+        (dict : Dictionary)
+        (word : string)
+        (newMeaning : string)
+        (newPartOfSpeech : string)
+        : Result<Dictionary, ValidationError list> =
+
+        match Validation.validateWord word, Validation.validateMeaning newMeaning with
+        | Ok cleanedWord, Ok cleanedMeaning ->
+            match Domain.tryFind cleanedWord dict with
+            | Some entry ->
+                let key = Domain.normalizeKey entry.Word
+                let updatedEntry =
+                    { entry with
+                        Meaning = cleanedMeaning
+                        PartOfSpeech = if isNull newPartOfSpeech then "" else newPartOfSpeech.Trim() }
+                Ok (Map.add key updatedEntry dict)
+            | None -> Error [ WordNotFound cleanedWord ]
+        | wordResult, meaningResult ->
+            let wordErrors = match wordResult with Error errors -> errors | Ok _ -> []
+            let meaningErrors = match meaningResult with Error errors -> errors | Ok _ -> []
+            Error (wordErrors @ meaningErrors)
+
+
     let deleteWord (dict : Dictionary) (word : string) : Result<Dictionary, ValidationError list> =
 
         match Validation.validateWord word with

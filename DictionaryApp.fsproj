@@ -17,8 +17,9 @@
   <Compile Include="Domain/Validation.fs" />
   <Compile Include="Services/DictionaryOperations.fs" />
   <Compile Include="Services/SearchService.fs" />
-  <Compile Include="Services/FileService.fs" />
+  <Compile Include="Services/FileServices.fs" />
   <Compile Include="UI/MainForm.fs" />
+  <Compile Include="UI/MainFormLogic.fs" />
   <Compile Include="Program.fs" />
 </ItemGroup>
 
